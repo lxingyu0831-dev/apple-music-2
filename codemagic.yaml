@@ -1,0 +1,20 @@
+workflows:
+  ios-unsigned-ipa:
+    name: iOS unsigned IPA
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Build
+        script: |
+          xcodegen generate
+          xcodebuild -project AppleMusic2.xcodeproj -scheme AppleMusic2 -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/AppleMusic2.app Payload/
+          zip -r AppleMusic2-unsigned.ipa Payload
+    artifacts:
+      - AppleMusic2-unsigned.ipa
